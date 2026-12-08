@@ -45,11 +45,8 @@ pub fn purust_symbol_unbox(value: &crate::UnknownType) -> Option<Rc<JsSymbol>> {
     }
 }
 
-pub fn Node_Symbol_showSymbolImpl() -> crate::UnknownType {
-    crate::Value::Func1(purust_core::Func1::Shared(Rc::new(|value| {
-        let symbol = purust_symbol_unbox(&value).expect("Node.Symbol.showSymbolImpl: expected a symbol");
-        crate::Value::String(format!("Symbol({})", purust_symbol_description(&symbol)))
-    })))
+pub fn Node_Symbol_showSymbolImpl(symbol: Rc<JsSymbol>) -> String {
+    format!("Symbol({})", purust_symbol_description(&symbol))
 }
 
 pub fn Node_Symbol_forImpl() -> crate::UnknownType {
