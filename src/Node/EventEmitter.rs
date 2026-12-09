@@ -263,7 +263,7 @@ pub fn Node_EventEmitter_eventNamesImpl(emitter: Rc<EventEmitter>) -> crate::Unk
 fn key_matches_value(key: &EventKey, value: &crate::UnknownType) -> bool {
     match (key, purust_symbol_unbox(value)) {
         (EventKey::Sym(left), Some(right)) => purust_symbol_id(left) == purust_symbol_id(&right),
-        (EventKey::Str(left), None) => matches!(value.resolve(), crate::Value::String(right) if right == left),
+        (EventKey::Str(left), None) => matches!(value.as_str(), Some(right) if right == left),
         _ => false,
     }
 }
