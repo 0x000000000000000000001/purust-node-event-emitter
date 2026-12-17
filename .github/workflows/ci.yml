@@ -1,66 +1,62 @@
 name: CI
 
-# Run CI when a PR is opened against the branch `master`
-# and when one pushes a commit to `master`.
 on:
   push:
     branches: [master]
   pull_request:
-    branches: [master]
+  workflow_dispatch:
 
-# Run CI on all 3 latest OSes
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-
+  test:
+    name: Test (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: purust-node-event-emitter
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Node toolchain
-        uses: actions/setup-node@v3
+      - name: Checkout purust-node-event-emitter
+        uses: actions/checkout@v4
         with:
-          node-version: "16"
+          path: purust-node-event-emitter
 
-      - name: Cache NPM dependencies
-        uses: actions/cache@v3
-        env:
-          cache-name: cache-node-modules
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-build-${{ env.cache-name }}-
-            ${{ runner.os }}-build-
-            ${{ runner.os }}-
+          node-version: "24"
 
-      - name: Setup PureScript tooling
-        run:
-          npm i -g purescript@latest purs-tidy@latest purescript-psa@latest spago@latest
+      - name: Checkout purust compiler and sibling FFI libraries
+        working-directory: .
+        run: |
+          git clone --depth 1 https://github.com/0x000000000000000000001/purust.git purust
+          node purust/tools/fetch-purust-libs.mjs --dest .
 
-      - name: Cache PureScript dependencies
-        uses: actions/cache@v3
+      - name: Cache Cargo registry
+        uses: actions/cache@v4
         with:
-          key: ${{ runner.os }}-spago-${{ hashFiles('**/*.dhall') }}
           path: |
-            .spago
-            output
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('purust/src/Purust/Cargo/Deps.purs', 'purust-*/Cargo.toml', 'purust-*/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
 
-      # Compile the library/project
-      #   censor-lib: ignore warnings emitted by dependencies
-      #   strict: convert warnings into errors
-      # Note: `purs-args` actually forwards these args to `psa`
-      - name: Build the project
-        run: |
-          npx spago build --purs-args "--censor-lib --strict"
-
-      - name: Run tests
-        run: |
-          npx spago -x test.dhall test
-
-      - name: Check Formatting
-        if: runner.os == 'Linux'
-        run: |
-          purs-tidy check src test
+      - name: Run test suite
+        env:
+          PURUST_BIN: ${{ github.workspace }}/purust/bin/purust
+          PURUST_JS: "1"
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+          CARGO_INCREMENTAL: "0"
+        run: ./bin/test

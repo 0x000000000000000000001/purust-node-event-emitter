@@ -20,7 +20,7 @@ package:
 workspace:
   backend:
     cmd: ../purust/bin/purust
-    args: [--main, Test.Main, --source, output, --out, output/purust_output, --threaded]
+    args: [--main, Test.Main, --source, output, --out, output/purust_output]
   packageSet:
     registry: 77.7.0
   extraPackages:
@@ -86,8 +86,6 @@ workspace:
       path: "../purust-js-promise"
     js-promise-aff:
       path: "../purust-js-promise-aff"
-    js-uri:
-      path: "../purust-js-uri"
     lazy:
       path: "../purust-lazy"
     node-fs:
@@ -120,16 +118,12 @@ workspace:
       path: "../purust-refs"
     run:
       path: "../purust-run"
-    simple-json:
-      path: "../purust-simple-json"
     spec:
       path: "../purust-spec"
     st:
       path: "../purust-st"
     strings:
       path: "../purust-strings"
-    test:
-      path: "../purust-test"
     unfoldable:
       path: "../purust-unfoldable"
     unsafe-coerce:
