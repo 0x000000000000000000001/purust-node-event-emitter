@@ -186,16 +186,11 @@ fn call_callback(callback: &crate::UnknownType, args: &[crate::UnknownType]) {
 /// Identity of a callback value, used by `off` to find the same listener.
 fn callback_identity(value: &crate::UnknownType) -> Option<usize> {
     match value.resolve() {
-        crate::Value::Func1(crate::Func1::Static(f)) => Some(*f as usize),
-        crate::Value::Func1(crate::Func1::Shared(f)) => Some(Rc::as_ptr(f) as *const () as usize),
-        crate::Value::Func2(crate::Func2::Static(f)) => Some(*f as usize),
-        crate::Value::Func2(crate::Func2::Shared(f)) => Some(Rc::as_ptr(f) as *const () as usize),
-        crate::Value::Func3(crate::Func3::Static(f)) => Some(*f as usize),
-        crate::Value::Func3(crate::Func3::Shared(f)) => Some(Rc::as_ptr(f) as *const () as usize),
-        crate::Value::Func4(crate::Func4::Static(f)) => Some(*f as usize),
-        crate::Value::Func4(crate::Func4::Shared(f)) => Some(Rc::as_ptr(f) as *const () as usize),
-        crate::Value::Func5(crate::Func5::Static(f)) => Some(*f as usize),
-        crate::Value::Func5(crate::Func5::Shared(f)) => Some(Rc::as_ptr(f) as *const () as usize),
+        crate::Value::Func1(f) => Some(f.identity_addr()),
+        crate::Value::Func2(f) => Some(f.identity_addr()),
+        crate::Value::Func3(f) => Some(f.identity_addr()),
+        crate::Value::Func4(f) => Some(f.identity_addr()),
+        crate::Value::Func5(f) => Some(f.identity_addr()),
         _ => None,
     }
 }
